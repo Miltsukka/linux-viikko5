@@ -9,6 +9,8 @@ Group=week5web
 WorkingDirectory=/opt/viikko5/current
 EnvironmentFile=/etc/viikko5/app.env
 Environment=PYTHONDONTWRITEBYTECODE=1
+TimeoutStartSec=150
+ExecStartPre=/opt/viikko5/current/.venv/bin/python /opt/viikko5/current/wait_for_services.py
 ExecStart=/opt/viikko5/current/.venv/bin/gunicorn --bind 127.0.0.1:8055 --workers 1 --threads 2 --timeout 150 'app:create_app()'
 Restart=on-failure
 RestartSec=3
