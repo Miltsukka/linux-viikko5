@@ -58,7 +58,3 @@ def test_static_and_documentation(app):
     assert b'/viikko5/api/chat' in page
     assert client.get('/viikko5/static/style.css').status_code == 200
     assert client.get('/viikko5/documentation/').status_code == 200
-
-
-def test_ci_failure():
-    assert False
