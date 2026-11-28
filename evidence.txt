@@ -1,0 +1,17 @@
+DRAFT — replace with actual, sanitised server evidence before submission.
+Model, memory and disk measurements: pending
+Public chat and reply: pending
+Reload / separate private browser session: pending
+External Ollama and Gunicorn port checks: pending
+Successful deployment 1 (commit and workflow URL): pending
+Successful deployment 2 (commit and workflow URL): pending
+Failed test run URL and unchanged health SHA: pending
+Reboot test: pending
+Earlier pages: pending
+SSH security group choice and implications: pending
+Problem solved / lesson learned: pending
+systemctl status viikko5 and User/Group: pending
+Application, env and socket permissions: pending
+SHOW GRANTS (redact authentication hashes): pending
+ollama list / free -h with model loaded: pending
+ss -ltnp: pending

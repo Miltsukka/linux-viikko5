@@ -1,0 +1,21 @@
+[Unit]
+Description=Week 5 local AI chat
+After=network.target docker.service ollama.service
+Wants=docker.service ollama.service
+
+[Service]
+User=week5web
+Group=week5web
+WorkingDirectory=/opt/viikko5/current
+EnvironmentFile=/etc/viikko5/app.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/viikko5/current/.venv/bin/gunicorn --bind 127.0.0.1:8055 --workers 1 --threads 2 --timeout 150 'app:create_app()'
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,46 @@
+name: Week 5 CI/CD
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python -m pytest -q
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: week5-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - name: Deploy and verify
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          HOST: ${{ secrets.SERVER_HOST }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/week5
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/week5 ~/.ssh/known_hosts
+          mkdir release
+          git archive "$SHA" | tar -x -C release
+          printf '%s\n' "$SHA" > release/VERSION
+          echo "Copying code for $SHA"
+          tar -C release -cf - . | ssh -T -i ~/.ssh/week5 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "week5deploy@$HOST"
+          actual=$(curl --fail --silent --show-error --max-time 15 "http://$HOST/viikko5/health" | python -c 'import sys,json; print(json.load(sys.stdin)["sha"])')
+          test "$actual" = "$SHA"
+          echo "Public health check passed: $actual"
